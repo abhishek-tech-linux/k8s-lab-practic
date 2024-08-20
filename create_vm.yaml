@@ -1,5 +1,5 @@
 - name: Create Azure VM
-  hosts: all
+  hosts: ansible-ctrl
   tasks:
     - name: get azure vm metadata
       uri:
