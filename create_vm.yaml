@@ -12,4 +12,5 @@
     
     - name: print out put
       debug:
-        var: uri_response
+        msg:
+        - "sub_id: {{ uri_response.json.compute.subscriptionId }}"
