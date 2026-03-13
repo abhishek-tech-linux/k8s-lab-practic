@@ -53,6 +53,7 @@ resource "azurerm_linux_virtual_machine" "vm" {
   location            = azurerm_resource_group.rg.location
   size                = "Standard_B1s"
   admin_username      = "azureuser"
+  admin_password      = var.admin_password
 
   network_interface_ids = [
     azurerm_network_interface.nic.id,
@@ -69,10 +70,5 @@ resource "azurerm_linux_virtual_machine" "vm" {
     offer     = "UbuntuServer"
     sku       = "20.04-LTS"
     version   = "latest"
-  }
-
-  admin_ssh_key {
-    username   = "azureuser"
-    public_key = var.admin_ssh_public_key
   }
 }
