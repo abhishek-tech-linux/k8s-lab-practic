@@ -1,1 +1,1 @@
-admin_password = "redhat"
+admin_password = "redhat@1234"
