@@ -34,7 +34,7 @@ steps:
       terraform import azurerm_resource_group.rg /subscriptions/$(subscription_id)/resourceGroups/$(backend_rg)
 
       terraform validate
-      terraform plan -out=tfplan
+      terraform plan -var "admin_password=$(VM_ADMIN_PASSWORD)" -out=tfplan
 
 # Apply only on main branch
 - task: AzureCLI@2
