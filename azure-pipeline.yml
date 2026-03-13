@@ -8,6 +8,7 @@ variables:
   backend_rg: 'k8s-hardway'
   backend_storage: 'tfstatestorage1985'
   backend_container: 'tfstate'
+  subscription_id: '09341084-d0b3-4aaa-b307-c0539e7ccb1c'
 
 steps:
 # Install Terraform
@@ -29,6 +30,8 @@ steps:
         -backend-config="resource_group_name=$(backend_rg)" \
         -backend-config="storage_account_name=$(backend_storage)" \
         -backend-config="container_name=$(backend_container)"
+      # Import existing resource group into state
+      terraform import azurerm_resource_group.rg /subscriptions/$(subscription_id)/resourceGroups/$(backend_rg)
 
       terraform validate
       terraform plan -out=tfplan
