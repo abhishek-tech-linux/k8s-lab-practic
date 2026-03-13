@@ -10,9 +10,13 @@ variables:
   backend_container: 'tfstate'
 
 steps:
-- task: TerraformInstaller@0
-  inputs:
-    terraformVersion: '1.7.0'
+- script: |
+    curl -LO https://releases.hashicorp.com/terraform/1.7.0/terraform_1.7.0_linux_amd64.zip
+    unzip terraform_1.7.0_linux_amd64.zip
+    sudo mv terraform /usr/local/bin/
+    terraform version
+  displayName: 'Install Terraform'
+
 
 - script: terraform init -backend-config="resource_group_name=$(backend_rg)" -backend-config="storage_account_name=$(backend_storage)" -backend-config="container_name=$(backend_container)"
   displayName: 'Terraform Init'
