@@ -1,0 +1,4 @@
+variable "admin_ssh_public_key" {
+  description = "SSH public key for VM login"
+  type        = string
+}
