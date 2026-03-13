@@ -1,0 +1,28 @@
+trigger:
+- main
+
+pool:
+  vmImage: 'ubuntu-latest'
+
+variables:
+  backend_rg: 'tfstate-rg'
+  backend_storage: 'tfstate-storage'
+  backend_container: 'tfstate'
+
+steps:
+- task: TerraformInstaller@0
+  inputs:
+    terraformVersion: '1.7.0'
+
+- script: terraform init -backend-config="resource_group_name=$(backend_rg)" -backend-config="storage_account_name=$(backend_storage)" -backend-config="container_name=$(backend_container)"
+  displayName: 'Terraform Init'
+
+- script: terraform validate
+  displayName: 'Terraform Validate'
+
+- script: terraform plan -out=tfplan
+  displayName: 'Terraform Plan'
+
+- script: terraform apply tfplan
+  displayName: 'Terraform Apply'
+  condition: and(succeeded(), eq(variables['Build.SourceBranch'], 'refs/heads/main'))
