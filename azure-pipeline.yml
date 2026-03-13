@@ -5,8 +5,8 @@ pool:
   vmImage: 'ubuntu-latest'
 
 variables:
-  backend_rg: 'tfstate-rg'
-  backend_storage: 'tfstate-storage'
+  backend_rg: 'k8s-hardway'
+  backend_storage: 'tfstatestorage'
   backend_container: 'tfstate'
 
 steps:
