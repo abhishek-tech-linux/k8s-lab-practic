@@ -2,7 +2,7 @@ trigger:
 - main
 
 pool:
-  vmImage: 'ubuntu-latest'
+  vmImage: 'ubuntu-latest'   # Microsoft-hosted agent
 
 variables:
   backend_rg: 'k8s-hardway'
@@ -10,6 +10,7 @@ variables:
   backend_container: 'tfstate'
 
 steps:
+# Install Terraform
 - script: |
     curl -LO https://releases.hashicorp.com/terraform/1.7.0/terraform_1.7.0_linux_amd64.zip
     unzip terraform_1.7.0_linux_amd64.zip
@@ -17,16 +18,27 @@ steps:
     terraform version
   displayName: 'Install Terraform'
 
+# Authenticate with Azure using Service Connection
+- task: AzureCLI@2
+  inputs:
+    azureSubscription: 'kubernetes-ccm'   # Replace with your ARM service connection name
+    scriptType: 'bash'
+    scriptLocation: 'inlineScript'
+    inlineScript: |
+      terraform init \
+        -backend-config="resource_group_name=$(backend_rg)" \
+        -backend-config="storage_account_name=$(backend_storage)" \
+        -backend-config="container_name=$(backend_container)"
 
-- script: terraform init -backend-config="resource_group_name=$(backend_rg)" -backend-config="storage_account_name=$(backend_storage)" -backend-config="container_name=$(backend_container)"
-  displayName: 'Terraform Init'
+      terraform validate
+      terraform plan -out=tfplan
 
-- script: terraform validate
-  displayName: 'Terraform Validate'
-
-- script: terraform plan -out=tfplan
-  displayName: 'Terraform Plan'
-
-- script: terraform apply tfplan
-  displayName: 'Terraform Apply'
+# Apply only on main branch
+- task: AzureCLI@2
   condition: and(succeeded(), eq(variables['Build.SourceBranch'], 'refs/heads/main'))
+  inputs:
+    azureSubscription: 'kubernetes-ccm'
+    scriptType: 'bash'
+    scriptLocation: 'inlineScript'
+    inlineScript: |
+      terraform apply -auto-approve tfplan
