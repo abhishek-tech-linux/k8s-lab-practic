@@ -3,6 +3,6 @@ provider "azurerm" {
 }
 
 resource "azurerm_resource_group" "rg" {
-  name     = "rg-devops-demo"
+  name     = "k8s-hardway"
   location = "centralindia"
 }
