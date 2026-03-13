@@ -6,7 +6,7 @@ pool:
 
 variables:
   backend_rg: 'k8s-hardway'
-  backend_storage: 'tfstatestorage'
+  backend_storage: 'tfstatestorage1985'
   backend_container: 'tfstate'
 
 steps:
