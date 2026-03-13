@@ -21,7 +21,7 @@ steps:
 # Authenticate with Azure using Service Connection
 - task: AzureCLI@2
   inputs:
-    azureSubscription: 'kubernetes-ccm'   # Replace with your ARM service connection name
+    azureSubscription: 'tfsr'   # Replace with your ARM service connection name
     scriptType: 'bash'
     scriptLocation: 'inlineScript'
     inlineScript: |
@@ -37,7 +37,7 @@ steps:
 - task: AzureCLI@2
   condition: and(succeeded(), eq(variables['Build.SourceBranch'], 'refs/heads/main'))
   inputs:
-    azureSubscription: 'kubernetes-ccm'
+    azureSubscription: 'tfsr'
     scriptType: 'bash'
     scriptLocation: 'inlineScript'
     inlineScript: |
