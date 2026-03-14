@@ -10,32 +10,36 @@ resource "azurerm_resource_group" "rg" {
 
 # Virtual Network
 resource "azurerm_virtual_network" "vnet" {
-  name                = "vm-demo-vnet"
+  name                = "k8s-vnet"
   address_space       = ["10.0.0.0/16"]
   location            = azurerm_resource_group.rg.location
   resource_group_name = azurerm_resource_group.rg.name
 }
 
+
 # Subnet
 resource "azurerm_subnet" "subnet" {
-  name                 = "vm-demo-subnet"
+  name                 = "k8s-subnet"
   resource_group_name  = azurerm_resource_group.rg.name
   virtual_network_name = azurerm_virtual_network.vnet.name
   address_prefixes     = ["10.0.1.0/24"]
 }
 
-# Public IP
+
+# Public IPs for each VM
 resource "azurerm_public_ip" "pip" {
-  name                = "vm-demo-pip"
+  count               = 3
+  name                = "k8s-pip-${count.index}"
   location            = azurerm_resource_group.rg.location
   resource_group_name = azurerm_resource_group.rg.name
   allocation_method   = "Dynamic"
   sku                 = "Basic"
 }
 
-# Network Interface
+# NICs for each VM
 resource "azurerm_network_interface" "nic" {
-  name                = "vm-demo-nic"
+  count               = 3
+  name                = "k8s-nic-${count.index}"
   location            = azurerm_resource_group.rg.location
   resource_group_name = azurerm_resource_group.rg.name
 
@@ -43,13 +47,14 @@ resource "azurerm_network_interface" "nic" {
     name                          = "internal"
     subnet_id                     = azurerm_subnet.subnet.id
     private_ip_address_allocation = "Dynamic"
-    public_ip_address_id          = azurerm_public_ip.pip.id
+    public_ip_address_id          = azurerm_public_ip.pip[count.index].id
   }
 }
 
-# Virtual Machine
+# Multiple Linux VMs
 resource "azurerm_linux_virtual_machine" "vm" {
-  name                = "vm-demo"
+  count               = 3
+  name                = "k8s-node-${count.index}"
   resource_group_name = azurerm_resource_group.rg.name
   location            = azurerm_resource_group.rg.location
   size                = "Standard_B1s"
@@ -57,13 +62,12 @@ resource "azurerm_linux_virtual_machine" "vm" {
   admin_password      = var.admin_password
   disable_password_authentication = false
 
-  network_interface_ids = [
-    azurerm_network_interface.nic.id,
-  ]
+  network_interface_ids = [azurerm_network_interface.nic[count.index].id]
+
 
   os_disk {
-    name              = "vm-demo-osdisk"
-    caching           = "ReadWrite"
+    name                 = "k8s-osdisk-${count.index}"
+    caching              = "ReadWrite"
     storage_account_type = "Standard_LRS"
   }
 
