@@ -1,0 +1,19 @@
+#cloud-config
+package_update: true
+packages:
+  - apt-transport-https
+  - ca-certificates
+  - curl
+  - software-properties-common
+
+runcmd:
+  - curl -fsSL https://get.docker.com | sh
+  - curl -s https://packages.cloud.google.com/apt/doc/apt-key.gpg | apt-key add -
+  - echo "deb https://apt.kubernetes.io/ kubernetes-xenial main" | tee /etc/apt/sources.list.d/kubernetes.list
+  - apt-get update -y
+  - apt-get install -y kubelet kubeadm kubectl
+  - kubeadm init --pod-network-cidr=10.244.0.0/16
+  - mkdir -p /home/azureuser/.kube
+  - cp -i /etc/kubernetes/admin.conf /home/azureuser/.kube/config
+  - chown azureuser:azureuser /home/azureuser/.kube/config
+  - kubectl apply -f https://raw.githubusercontent.com/flannel-io/flannel/master/Documentation/kube-flannel.yml
