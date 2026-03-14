@@ -52,14 +52,14 @@ resource "azurerm_network_interface" "nic" {
 }
 
 # Cloud-init script for master node
-data "template_file" "master_cloudinit" {
-  template = file("${path.module}/cloudinit-master.yaml")
-}
+#data "template_file" "master_cloudinit" {
+#  template = file("${path.module}/cloudinit-master.yaml")
+#}
 
 # Cloud-init script for worker nodes
-data "template_file" "worker_cloudinit" {
-  template = file("${path.module}/cloudinit-worker.yaml")
-}
+#data "template_file" "worker_cloudinit" {
+#  template = file("${path.module}/cloudinit-worker.yaml")
+#}
 
 # Multiple Linux VMs
 resource "azurerm_linux_virtual_machine" "vm" {
@@ -87,7 +87,7 @@ resource "azurerm_linux_virtual_machine" "vm" {
     sku       = "server"
     version   = "latest"
   }
-  custom_data = base64encode(
-    count.index == 0 ? data.template_file.master_cloudinit.rendered : data.template_file.worker_cloudinit.rendered
-  )
+  #custom_data = base64encode(
+  #  count.index == 0 ? data.template_file.master_cloudinit.rendered : data.template_file.worker_cloudinit.rendered
+  #)
 }
