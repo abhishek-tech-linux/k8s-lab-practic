@@ -35,6 +35,12 @@ steps:
 
       terraform validate
       terraform plan  -out=tfplan
+#  Publish Plan Artifact
+- task: PublishBuildArtifacts@1
+  inputs:
+    PathtoPublish: 'tfplan'
+    ArtifactName: 'terraform-plan'
+    publishLocation: 'Container'
 
 # Apply only on main branch
 - task: AzureCLI@2
