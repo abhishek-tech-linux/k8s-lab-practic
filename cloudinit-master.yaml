@@ -5,6 +5,7 @@ packages:
   - ca-certificates
   - curl
   - software-properties-common
+  - gpg
 
 runcmd:
   - curl -fsSL https://get.docker.com | sh
